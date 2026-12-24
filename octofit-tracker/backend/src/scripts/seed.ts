@@ -29,8 +29,19 @@ export async function seed() {
       { $set: { name: 'Robocats', mascot: 'Hubot' } },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
+    const codecats = await Team.findOneAndUpdate(
+      { name: 'Codecats' },
+      { $set: { name: 'Codecats', mascot: 'Copilot' } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    await Team.findOneAndUpdate(
+      { name: 'Mobilocats' },
+      { $set: { name: 'Mobilocats', mascot: 'Sprout' } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
     const mona = await upsertDemoUser('Mona', 'mona@example.com', octocats._id, 'endurance');
     const hubot = await upsertDemoUser('Hubot', 'hubot@example.com', robocats._id, 'strength');
+    await upsertDemoUser('Copilot', 'copilot@example.com', codecats._id, 'mobility');
 
     const monaRunAt = new Date('2026-01-10T12:00:00.000Z');
     const hubotCycleAt = new Date('2026-01-11T12:00:00.000Z');
@@ -44,6 +55,14 @@ export async function seed() {
       { $set: { user: hubot._id, team: robocats._id, type: 'cycle', minutes: 25, points: 25, occurredAt: hubotCycleAt } },
       { upsert: true },
     );
+    const copilot = await User.findOne({ email: 'copilot@example.com' });
+    if (copilot) {
+      await Activity.updateOne(
+        { user: copilot._id, team: codecats._id, type: 'walk', occurredAt: new Date('2026-01-12T12:00:00.000Z') },
+        { $set: { user: copilot._id, team: codecats._id, type: 'walk', minutes: 20, points: 20, occurredAt: new Date('2026-01-12T12:00:00.000Z') } },
+        { upsert: true },
+      );
+    }
     await Workout.updateOne(
       { title: 'Intervals' },
       { $set: { title: 'Intervals', focus: 'endurance', minutes: 30, difficulty: 'moderate' } },
@@ -52,6 +71,11 @@ export async function seed() {
     await Workout.updateOne(
       { title: 'Strength Circuit' },
       { $set: { title: 'Strength Circuit', focus: 'strength', minutes: 30, difficulty: 'moderate' } },
+      { upsert: true },
+    );
+    await Workout.updateOne(
+      { title: 'Mobility Flow' },
+      { $set: { title: 'Mobility Flow', focus: 'mobility', minutes: 20, difficulty: 'easy' } },
       { upsert: true },
     );
   } finally {
